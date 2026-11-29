@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class cameraControl : MonoBehaviour
 {
@@ -8,7 +10,6 @@ public class cameraControl : MonoBehaviour
     public bool pan = false;
     public float panningSpeed = 1.0f;
     public Vector3 panTo = new Vector3(10, 5, 10);
-
     public int lowBorderMargin = 1, highBorderMargin = 5;
 
     [Header("Zoom Settings")]
@@ -17,7 +18,6 @@ public class cameraControl : MonoBehaviour
     public float MAXSCALE = 5F;
 
     private bool wasDragging = false;
-    private int prevTouchCount = 0;
 
     [Header("Rubber Border Settings")]
     public float slowdownStartDistance = 1.5f;
@@ -42,11 +42,6 @@ public class cameraControl : MonoBehaviour
         HandleCameraMovement();
     }
 
-    void LateUpdate()
-    {
-        prevTouchCount = Input.touchCount;
-    }
-
     private void HandleCameraMovement()
     {
         // Двухпальцевый жест — зум + пан
@@ -62,17 +57,23 @@ public class cameraControl : MonoBehaviour
         {
             Touch touch = Input.GetTouch(0);
 
+            // Если палец находится над UI — полностью игнорируем этот жест
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(touch.fingerId))
+            {
+                wasDragging = false;
+                return;
+            }
+
             if (touch.phase == TouchPhase.Began)
             {
                 tapStartTime = Time.time;
                 tapStartScreenPos = touch.position;
                 touchStart = GetWorldPos(0);
-                wasDragging = false; // Пока не знаем — клик это или свайп
+                wasDragging = false;
             }
 
             if (touch.phase == TouchPhase.Moved)
             {
-                // Если палец сдвинулся слишком сильно — это свайп, не клик
                 if (Vector2.Distance(touch.position, tapStartScreenPos) > MAX_TAP_DISTANCE_PIXELS)
                 {
                     wasDragging = true;
@@ -93,7 +94,7 @@ public class cameraControl : MonoBehaviour
                 wasDragging = false;
             }
 
-            // Обработка свайпа (если это не клик)
+            // Пан
             if (wasDragging && touch.phase == TouchPhase.Moved)
             {
                 Vector3 direction = touchStart - GetWorldPos(0);
@@ -140,6 +141,10 @@ public class cameraControl : MonoBehaviour
 
     private void HandleBuildingTap(Vector2 screenPosition)
     {
+        // Дополнительная страховка
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            return;
+
         Ray ray = cam.ScreenPointToRay(screenPosition);
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
@@ -222,14 +227,32 @@ public class cameraControl : MonoBehaviour
 
     public void panToPosition(Vector3 targetLocation)
     {
-        Vector3 direction = (targetLocation - transform.position).normalized;
-        transform.position += direction * panningSpeed * Time.deltaTime;
-        if (Vector3.Distance(transform.position, targetLocation) < 0.1f)
+        // Более плавное движение
+        transform.position = Vector3.MoveTowards( transform.position, targetLocation, panningSpeed * Time.deltaTime );
+
+        if (Vector3.Distance(transform.position, targetLocation) < 0.15f)
         {
+            transform.position = targetLocation; // точная посадка
             pan = false;
         }
     }
+    public void FocusOn(Vector3 worldPosition, float heightOffset = 0f)
+    {
+        // Сохраняем текущую высоту камеры (или можно жёстко задать свою)
+        panTo = new Vector3(
+            worldPosition.x,
+            transform.position.y + heightOffset,   // или просто transform.position.y
+            worldPosition.z
+        );
+        pan = true;
+    }
 
+    // Перегрузка для удобства
+    public void FocusOn(Transform target, float heightOffset = 0f)
+    {
+        if (target != null)
+            FocusOn(target.position, heightOffset);
+    }
     private bool checkBorders(Vector3 t)
     {
         return t.x >= 0 - lowBorderMargin &&

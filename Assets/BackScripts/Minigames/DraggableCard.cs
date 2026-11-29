@@ -28,18 +28,12 @@ public class DraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         {
             textComponent.text = statement.statement;
         }
-        else
-        {
-            Debug.LogWarning($"TMP_Text component not found on DraggableCard {gameObject.name}");
-        }
 
-        canvasGroup.blocksRaycasts = true; // Убедимся, что карточка готова к взаимодействию
-        Debug.Log($"Initialized card {gameObject.name} with statement: {statement.statement}");
+        canvasGroup.blocksRaycasts = true;
     }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
-        Debug.Log($"OnBeginDrag called on {gameObject.name}");
 
         // Если есть активная корутина, останавливаем её
         if (currentMovement != null)
@@ -59,7 +53,6 @@ public class DraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     {
         if (canvasGroup != null && canvasGroup.blocksRaycasts)
         {
-            Debug.LogWarning($"OnDrag called while blocksRaycasts is true on {gameObject.name}!");
             return;
         }
 
@@ -70,25 +63,20 @@ public class DraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     public void OnEndDrag(PointerEventData eventData)
     {
-        Debug.Log($"OnEndDrag called on {gameObject.name}");
 
         DropZone dropZone = GetDropZoneUnderPointer(eventData);
         if (dropZone != null)
         {
-            Debug.Log($"Dropping on zone: {dropZone.gameObject.name}");
             if (gameManager.OnCardDropped(this, dropZone))
             {
-                Debug.Log($"Card dropped successfully on {dropZone.gameObject.name}");
             }
             else
             {
-                Debug.Log($"Card drop rejected by gameManager on {dropZone.gameObject.name}");
                 ReturnToStart();
             }
         }
         else
         {
-            Debug.Log($"No DropZone found under pointer for {gameObject.name}, returning to start");
             ReturnToStart();
         }
     }
@@ -97,18 +85,15 @@ public class DraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
     {
         var results = new List<RaycastResult>();
         EventSystem.current.RaycastAll(eventData, results);
-        Debug.Log($"RaycastAll found {results.Count} results");
 
         foreach (var result in results)
         {
             DropZone zone = result.gameObject.GetComponent<DropZone>();
             if (zone != null)
             {
-                Debug.Log($"Found DropZone: {result.gameObject.name}");
                 return zone;
             }
         }
-        Debug.Log("No valid DropZone found");
         return null;
     }
 
@@ -123,7 +108,6 @@ public class DraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     IEnumerator SmoothSnap(Vector2 targetPosition, Action onComplete)
     {
-        Debug.Log($"SmoothSnap started for {gameObject.name} to position {targetPosition}");
         if (canvasGroup != null)
         {
             canvasGroup.blocksRaycasts = false;
@@ -147,7 +131,6 @@ public class DraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             canvasGroup.blocksRaycasts = true; // Восстанавливаем взаимодействие
         }
 
-        Debug.Log($"SmoothSnap completed for {gameObject.name}");
         onComplete?.Invoke();
         currentMovement = null;
     }
@@ -163,7 +146,6 @@ public class DraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
 
     IEnumerator SmoothReturnToStart()
     {
-        Debug.Log($"SmoothReturnToStart started for {gameObject.name}");
         if (canvasGroup != null)
         {
             canvasGroup.blocksRaycasts = false;
@@ -188,17 +170,12 @@ public class DraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             canvasGroup.blocksRaycasts = true; // Восстанавливаем взаимодействие
         }
 
-        Debug.Log($"SmoothReturnToStart completed for {gameObject.name}");
         currentMovement = null;
 
         // Сбрасываем isProcessingFeedback в DragDropGame
         if (gameManager != null)
         {
             gameManager.SetProcessingFeedback(false);
-        }
-        else
-        {
-            Debug.LogError($"gameManager is null in SmoothReturnToStart for {gameObject.name}");
         }
     }
 }

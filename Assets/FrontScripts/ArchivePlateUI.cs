@@ -19,8 +19,6 @@ public class ArchivePlateUI : MonoBehaviour
         if (wholePlateGroup != null)
         {
             wholePlateGroup.alpha = (leftDone && rightDone) ? 0.23f : 1.0f;
-            // Если плашка не текущая и не пройдена (будущая) — скрываем её совсем
-            // Но мы будем управлять этим из менеджера черезSetActive
         }
     }
 }

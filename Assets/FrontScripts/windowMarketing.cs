@@ -77,8 +77,10 @@ public class windowMarketing : MonoBehaviour
             ApplyUpgrade(number);
             foreach (GameObject outl in outline[number].gameObjects)
             {
-                var o = outl.GetComponent<Outline>();
-                o.effectColor = new Color(o.effectColor.r, o.effectColor.g, o.effectColor.b, 1f);
+                //var o = outl.GetComponent<Outline>();
+                //o.effectColor = new Color(o.effectColor.r, o.effectColor.g, o.effectColor.b, 1f);
+                var o = outl.GetComponent<Image>();
+                o.color = new Color(o.color.r, o.color.g, o.color.b, 1f);
             }
         }
         else {
@@ -118,11 +120,13 @@ public class windowMarketing : MonoBehaviour
             {
                 foreach (GameObject outl in outline[i].gameObjects)
                 {
-                    var o = outl.GetComponent<Outline>();
-                    if (o != null)
-                    {
-                        o.effectColor = new Color(o.effectColor.r, o.effectColor.g, o.effectColor.b, 1f);
-                    }
+                    //var o = outl.GetComponent<Outline>();
+                    //if (o != null)
+                    //{
+                    //    o.effectColor = new Color(o.effectColor.r, o.effectColor.g, o.effectColor.b, 1f);
+                    //}
+                    var o = outl.GetComponent<Image>();
+                    o.color = new Color(o.color.r, o.color.g, o.color.b, 1f);
                 }
             }
         }

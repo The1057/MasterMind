@@ -388,13 +388,7 @@ public class TestManager2 : MonoBehaviour
 
         if (firstUnanswered == -1)
         {
-            bool isWin = sessionScore.score >= 7;
-            if (isWin && firstTry) { firstTry = false; mone.addGems(10); }
-            winCanvas.SetActive(isWin);
-            loseCanvas.SetActive(!isWin);
-            scoreText.text = $"Ваш результат: \n{sessionScore.score}/{questions.Count}";
-            scoreText2.text = $"Ваш результат: \n{sessionScore.score}/{questions.Count}";
-            return;
+            endGame();
         }
 
         if (currentQuestionIndex == questions.Count - 1)
@@ -405,5 +399,15 @@ public class TestManager2 : MonoBehaviour
 
         if (questions[currentQuestionIndex + 1].isAnswered) ShowQuestion(firstUnanswered);
         else ShowQuestion(currentQuestionIndex + 1);
+    }
+    public void endGame()
+    {
+        bool isWin = sessionScore.score >= 7;
+        if (isWin && firstTry) { firstTry = false; mone.addGems(10); }
+        winCanvas.SetActive(isWin);
+        loseCanvas.SetActive(!isWin);
+        scoreText.text = $"Ваш результат: \n{sessionScore.score}/{questions.Count}";
+        scoreText2.text = $"Ваш результат: \n{sessionScore.score}/{questions.Count}";
+        return;
     }
 }

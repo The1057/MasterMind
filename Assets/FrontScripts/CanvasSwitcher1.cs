@@ -10,7 +10,7 @@ public enum canvasSwitchAttribute
     enableTheory = 1,
     enableTest = 2,
     animationPlay = 3,
-    disableBack = 4,
+    disableBottomBar = 4,
     addNextTheory = 5,
     cantIn = 6
 }
@@ -29,7 +29,7 @@ public class CanvasSwitcher1 : MonoBehaviour
     [Header("Настройки")]
     public GameObject initialCanvas;
     public GameObject moneyDisplay;
-    public GameObject back;
+    public List<GameObject> bottomBarElements;
     public List<ButtonToCanvasMapping> mappings;
     public List<GameObject> canvasBlackList;
 
@@ -88,6 +88,11 @@ public class CanvasSwitcher1 : MonoBehaviour
         targetCanvas.SetActive(true);
         currentActiveCanvas = targetCanvas;
         ApplyAttributes(targetCanvas, true);
+        Canvas.ForceUpdateCanvases();
+
+        // Если есть LayoutGroup'ы внутри задач — ещё лучше:
+        var layouts = targetCanvas.GetComponentsInChildren<UnityEngine.UI.LayoutGroup>(true);
+        foreach (var layout in layouts) LayoutRebuilder.ForceRebuildLayoutImmediate(layout.GetComponent<RectTransform>());
     }
 
     private bool CheckEntryConditions(GameObject canvas)
@@ -113,13 +118,15 @@ public class CanvasSwitcher1 : MonoBehaviour
                 case canvasSwitchAttribute.enableTest:
                     currentMode = entering ? backButtonMode.test : backButtonMode.lastScene;
                     if (entering) quizManager = canvas.GetComponentInChildren<TestManager2>();
+                    SetBottomBarActive(!entering);
                     break;
                 case canvasSwitchAttribute.enableTheory:
                     currentMode = entering ? backButtonMode.theory : backButtonMode.lastScene;
                     if (entering) theoryManager = canvas.GetComponentInChildren<CanvasSequenceManager23>();
+                    SetBottomBarActive(!entering);
                     break;
-                case canvasSwitchAttribute.disableBack:
-                    back.SetActive(!entering);
+                case canvasSwitchAttribute.disableBottomBar:
+                    SetBottomBarActive(!entering);
                     break;
                 case canvasSwitchAttribute.cantIn:
 
@@ -127,13 +134,15 @@ public class CanvasSwitcher1 : MonoBehaviour
             }
         }
     }
-
+    private void SetBottomBarActive(bool active)
+    {
+        foreach (var go in bottomBarElements)
+            if (go != null) go.SetActive(active);
+    }
     private void HandleBackNavigation()
     {
         if (currentMode == backButtonMode.test && quizManager != null)
         {
-            // Если мы в тесте, логика "Назад" должна быть в самом QuizManager
-            // quizManager.GoToPreviousQuestion(); 
         }
         else if (currentMode == backButtonMode.theory && theoryManager != null)
         {
@@ -147,16 +156,19 @@ public class CanvasSwitcher1 : MonoBehaviour
 
     public void LoadPreviousCanvas()
     {
-        if (lastCanvases.Count > 0)
-        {
-            GameObject prev = lastCanvases.Last();
-            lastCanvases.RemoveAt(lastCanvases.Count - 1);
+        if (lastCanvases.Count == 0) return;
 
-            // Переключаемся без добавления текущего в историю (чтобы не зациклиться)
-            if (currentActiveCanvas != null) currentActiveCanvas.SetActive(false);
-            prev.SetActive(true);
-            currentActiveCanvas = prev;
-            ApplyAttributes(prev, true);
+        GameObject prev = lastCanvases.Last();
+        lastCanvases.RemoveAt(lastCanvases.Count - 1);
+
+        if (currentActiveCanvas != null)
+        {
+            ApplyAttributes(currentActiveCanvas, false); // откатываем атрибуты уходящего канваса
+            currentActiveCanvas.SetActive(false);
         }
+
+        prev.SetActive(true);
+        currentActiveCanvas = prev;
+        ApplyAttributes(prev, true);
     }
 }

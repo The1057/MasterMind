@@ -166,7 +166,7 @@ public class DragDropGame : MonoBehaviour
         ShowNextCard();
     }
 
-    void EndGame()
+    public void EndGame()
     {
         gameEnded = true;
         isProcessingFeedback = true;

@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.UIElements;
 using UnityEngine.UI;
 using TMPro;
 
@@ -8,8 +7,9 @@ public class cardScript : MonoBehaviour, IBeginDragHandler, IEndDragHandler, IDr
 {
     public cardContainerScript container;
     public Transform parentAfterDrag;
-    public UnityEngine.UI.Image image;
+    public Image image;
     Vector2 originalSize;
+    Vector3 originalScale;
     private Canvas parentCanvas;
 
     [Tooltip("ѕравильна€ ли карта, дл€ любой миниигры")]
@@ -21,50 +21,50 @@ public class cardScript : MonoBehaviour, IBeginDragHandler, IEndDragHandler, IDr
     {
         parentCanvas = GetComponentInParent<Canvas>();
         originalSize = GetComponent<RectTransform>().sizeDelta;
+        originalScale = transform.localScale;
         container = GetComponentInParent<cardContainerScript>();
-        if(container != null)
+        if (container != null)
             container.containedCard = this;
     }
+
     public virtual void OnBeginDrag(PointerEventData eventData)
     {
         image.raycastTarget = false;
         GetComponent<RectTransform>().sizeDelta = originalSize;
-        if (GetComponentInChildren<TextMeshProUGUI>() != null)
-        {
-            GetComponentInChildren<TextMeshProUGUI>().enabled = false;
-        }
+
+        var text = GetComponentInChildren<TextMeshProUGUI>();
+        if (text != null) text.enabled = false;
+
         parentAfterDrag = transform.parent;
-        cardContainerScript originalContainer = parentAfterDrag.GetComponent<cardContainerScript>();
+        var originalContainer = parentAfterDrag.GetComponent<cardContainerScript>();
         if (originalContainer != null)
-        {
             originalContainer.ResetHighlight();
-        }
+
         transform.SetParent(parentCanvas.transform);
         transform.SetAsLastSibling();
-        transform.localScale *= 1.2f;
-        image.color = new Color(1,1,1,0.8f);
+        transform.localScale = originalScale * 1.2f;
+        image.color = new Color(1, 1, 1, 0.8f);
     }
 
     public virtual void OnDrag(PointerEventData eventData)
     {
-        transform.position = Input.mousePosition;
+        transform.position = eventData.position;
     }
 
     public virtual void OnEndDrag(PointerEventData eventData)
     {
-        container.containedCard = null;
-        Transform dropTarget = eventData.pointerCurrentRaycast.gameObject.transform;
-        cardContainerScript targetContainer = dropTarget.GetComponentInParent<cardContainerScript>();
+        if (container != null) container.containedCard = null;
+
         transform.SetParent(parentAfterDrag);
-        container = parentAfterDrag.gameObject.GetComponent<cardContainerScript>();
-        container.containedCard = this;
+        container = parentAfterDrag.GetComponent<cardContainerScript>();
+        if (container != null) container.containedCard = this;
+
+        transform.localScale = originalScale;
         image.raycastTarget = true;
-        transform.localScale *= 0.8333f;
-        image.color = new Color(1, 1, 1, 1f);
-        if (targetContainer == null && GetComponentInChildren<TextMeshProUGUI>() != null)
-        {
-            var text = GetComponentInChildren<TextMeshProUGUI>();
-            text.enabled = true;
-        }
+        image.color = Color.white;
+
+        var text = GetComponentInChildren<TextMeshProUGUI>();
+        if (text != null)
+            text.enabled = container == null || !container.disableTextOnDrop;
     }
 }

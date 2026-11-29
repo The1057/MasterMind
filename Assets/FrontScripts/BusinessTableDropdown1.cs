@@ -13,6 +13,60 @@ public class TaskManager23 : MonoBehaviour, ISaveLoadable
     public bool debugLogs = true;
     public static TaskManager23 Instance;
 
+    public GameObject but1etap;
+    public GameObject but2etap;
+    public GameObject but3etap;
+    private int currentEtap = 0;
+
+    [Header("Настройки префаба")]
+    public GameObject subtaskPrefab;
+    public string checkmarkObjectName = "Checkmark";
+
+    [Header("Настройки")]
+    public float expandDuration = 1.35f;
+    public float childHeight = 50f;
+    public float spacing = 4f;
+    public float paddingTop = 8f;
+    public float paddingBottom = 8f;
+
+    [Header("Спрайты")]
+    public Sprite completedSprite;
+    public Sprite uncompletedSprite;
+    public Sprite lockedOverlaySprite;
+    public Sprite collapsedTaskSprite;    // Спрайт для свернутой задачи
+    public Sprite expandedTaskSprite;     // Спрайт для раскрытой задачи
+
+    [Header("Прогресс-бар (заполняющий элемент)")]
+    public Image progressFillImage; // Дочерний Image, который будет "заполняться"
+
+    [Header("Список задач")]
+    public List<TaskData> tasks = new List<TaskData>();
+    public TextMeshProUGUI progressText;
+    private int currentTaskIndex = 0;
+    private int expandedTaskIndex = -1;
+
+    [System.Serializable]
+    public class SubtaskData
+    {
+        public string description;
+        public Button navigationButton;
+        public List<Button> completionButtons;
+        [HideInInspector] public bool isCompleted = false;
+        [HideInInspector] public Image autoCheckmark;
+        [HideInInspector] public GameObject instantiatedUI;
+    }
+
+    [System.Serializable]
+    public class TaskData
+    {
+        public Button headerButton;
+        public List<SubtaskData> subtasks;
+        public Image lockedOverlayImage;
+        [HideInInspector] public Image headerButtonImage;
+        [HideInInspector] public bool isExpanded = false;
+        [HideInInspector] public RectTransform headerRect;
+        [HideInInspector] public float originalHeight;
+    }
     void Awake() { Instance = this; }
     void OnDestroy() { if (Instance == this) Instance = null; }
 
@@ -62,57 +116,6 @@ public class TaskManager23 : MonoBehaviour, ISaveLoadable
         else
             File.WriteAllText(path, JsonUtility.ToJson(data, true));
     }
-    [Header("Настройки префаба")]
-    public GameObject subtaskPrefab;
-    public string checkmarkObjectName = "Checkmark";
-
-    [Header("Настройки")]
-    public float expandDuration = 1.35f;
-    public float childHeight = 50f;
-    public float spacing = 4f;
-    public float paddingTop = 8f;
-    public float paddingBottom = 8f;
-
-    [Header("Спрайты")]
-    public Sprite completedSprite;
-    public Sprite uncompletedSprite;
-    public Sprite lockedOverlaySprite;
-    public Sprite collapsedTaskSprite;    // Спрайт для свернутой задачи
-    public Sprite expandedTaskSprite;     // Спрайт для раскрытой задачи
-
-    [Header("Прогресс-бар (заполняющий элемент)")]
-    public Image progressFillImage; // Дочерний Image, который будет "заполняться"
-
-    [Header("Список задач")]
-    public List<TaskData> tasks = new List<TaskData>();
-    public TextMeshProUGUI progressText;
-    private int currentTaskIndex = 0;
-    private int expandedTaskIndex = -1;
-
-    [System.Serializable]
-    public class SubtaskData
-    {
-        public string description;
-        public Button navigationButton;
-        public List<Button> completionButtons;
-        [HideInInspector] public bool isCompleted = false;
-        [HideInInspector] public Image autoCheckmark;
-        [HideInInspector] public GameObject instantiatedUI;
-    }
-
-    [System.Serializable]
-    public class TaskData
-    {
-        
-        public Button headerButton;
-        public List<SubtaskData> subtasks;
-        public Image lockedOverlayImage;
-        [HideInInspector] public Image headerButtonImage;
-        [HideInInspector] public bool isExpanded = false;
-        [HideInInspector] public RectTransform headerRect;
-        [HideInInspector] public float originalHeight;
-    }
-
     void Start()
     {
         InitializeTasks();
@@ -208,18 +211,6 @@ public class TaskManager23 : MonoBehaviour, ISaveLoadable
         }
     }
 
-    //private TaskData FindParentTask(SubtaskData subtask)
-    //{
-    //    foreach (var task in tasks)
-    //    {
-    //        if (task.subtasks.Contains(subtask))
-    //        {
-    //            return task;
-    //        }
-    //    }
-    //    return null;
-    //}
-
     void CheckTaskCompletion(TaskData task)
     {
         if (task.subtasks.All(st => st.isCompleted))
@@ -260,16 +251,10 @@ public class TaskManager23 : MonoBehaviour, ISaveLoadable
         UpdateProgressText();
     }
 
-    //void ResetProgressFill()
-    //{
-    //    if (progressFillImage != null)
-    //    {
-    //        progressFillImage.fillAmount = 0f;
-    //    }
-    //}
 
     public void save(ref saveData saveData)
     {
+        saveData.taskEtap = currentEtap;
         saveData.TasksData.Clear();
 
         for (int i = 0; i < tasks.Count; i++)
@@ -300,6 +285,7 @@ public class TaskManager23 : MonoBehaviour, ISaveLoadable
 
     public void load(saveData loadData)
     {
+        etap(loadData.taskEtap);
         if (loadData.TasksData.Count == 0) return;
 
         foreach (var taskSave in loadData.TasksData)
@@ -454,5 +440,57 @@ public class TaskManager23 : MonoBehaviour, ISaveLoadable
             else { break; }
         }
         progressText.text = $"Прогресс: {completedTasks}/{tasks.Count} задач выполнено";
+    }
+    public void etap(int ind)
+    {
+        currentEtap = ind;
+
+        // Скрываем все кнопки задач
+        for (int i = 0; i < tasks.Count; i++)
+        {
+            tasks[i].headerButton.gameObject.SetActive(false);
+        }
+
+        // Восстанавливаем полную прозрачность у всех кнопок этапов
+        SetOutlineAlpha(but1etap, 1f);
+        SetOutlineAlpha(but2etap, 1f);
+        SetOutlineAlpha(but3etap, 1f);
+
+        if (ind == 1)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                tasks[i].headerButton.gameObject.SetActive(true);
+            }
+            SetOutlineAlpha(but1etap, 0.15991f); // половина прозрачности
+        }
+        else if (ind == 2)
+        {
+            for (int i = 6; i < 12; i++)
+            {
+                tasks[i].headerButton.gameObject.SetActive(true);
+            }
+            SetOutlineAlpha(but2etap, 0.15118f);
+        }
+        else if (ind == 3)
+        {
+            for (int i = 12; i < 16; i++)
+            {
+                tasks[i].headerButton.gameObject.SetActive(true);
+            }
+            SetOutlineAlpha(but3etap, 0.151627f);
+        }
+    }
+
+    // Вспомогательный метод
+    private void SetOutlineAlpha(GameObject button, float alpha)
+    {
+        Outline outline = button.GetComponent<Outline>();
+        if (outline != null)
+        {
+            Color color = outline.effectColor;
+            color.a = alpha;
+            outline.effectColor = color;
+        }
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class ClickTRC : MonoBehaviour
@@ -12,6 +13,10 @@ public class ClickTRC : MonoBehaviour
 
     private void OnMouseDown()
     {
+        // Если клик попал в UI — игнорируем
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            return;
+
         isPressing = true;
         pressScreenPos = Input.mousePosition;
     }
@@ -19,6 +24,14 @@ public class ClickTRC : MonoBehaviour
     private void OnMouseUp()
     {
         if (!isPressing) return;
+
+        // Ещё раз проверяем на всякий случай
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+        {
+            isPressing = false;
+            return;
+        }
+
         isPressing = false;
 
         if (Vector3.Distance(pressScreenPos, Input.mousePosition) <= dragTolerancePixels)

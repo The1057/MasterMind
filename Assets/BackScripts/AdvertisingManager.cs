@@ -11,6 +11,7 @@ public class AdvertisingManager : MonoBehaviour, ISaveLoadable
         public float viralityChange;
         public float stabilityChange;
         public float fatigueChange;
+        public float accuracyChange;
     }
     [Header("“екущие показатели всех видов рекламы")]
     public AdTypeData[] adTypes = new AdTypeData[6];

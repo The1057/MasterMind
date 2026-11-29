@@ -103,6 +103,7 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
+  m_characterHorizontalScale: 1
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -901,10 +902,6 @@ PrefabInstance:
       propertyPath: spawnCard
       value: 
       objectReference: {fileID: 3824286101275925755, guid: 0a5d96273845e924692e53201f13fae0, type: 3}
-    - target: {fileID: 5512525134941102852, guid: 90810d1f5157d4d46b93c654332326a1, type: 3}
-      propertyPath: cardManager
-      value: 
-      objectReference: {fileID: 7849129664084102162}
     - target: {fileID: 6757146022433947394, guid: 90810d1f5157d4d46b93c654332326a1, type: 3}
       propertyPath: m_Name
       value: Card Spawner
@@ -2675,6 +2672,18 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -700
       objectReference: {fileID: 0}
+    - target: {fileID: 7357446521054809758, guid: 52e13da8f8063cf4fbd2093a2d3a00a7, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7357446521054809758, guid: 52e13da8f8063cf4fbd2093a2d3a00a7, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -5177388603050735206, guid: 78ad0e3ce89d1a44394705d79c8566fa, type: 3}
+    - target: {fileID: 7357446521054809758, guid: 52e13da8f8063cf4fbd2093a2d3a00a7, type: 3}
+      propertyPath: m_PixelsPerUnitMultiplier
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 7425675859783213049, guid: 52e13da8f8063cf4fbd2093a2d3a00a7, type: 3}
       propertyPath: m_Spacing.x
       value: 0
@@ -2899,8 +2908,7 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -300
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 7425675859783213049, guid: 52e13da8f8063cf4fbd2093a2d3a00a7, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 3771846258992042971, guid: 52e13da8f8063cf4fbd2093a2d3a00a7, type: 3}
     - {fileID: 1032423552069907081, guid: 52e13da8f8063cf4fbd2093a2d3a00a7, type: 3}
@@ -3002,7 +3010,9 @@ MonoBehaviour:
   - {fileID: 7144042279350934872}
   - {fileID: 2396548155472436519}
   fullyCorrect: 0
-  firstTimeAccept: 1
+  uiCanvas: {fileID: 0}
+  gameplayCanvas: {fileID: 0}
+  successCanvas: {fileID: 0}
   incorrectlyPlaced: []
 --- !u!114 &3622087746272431583 stripped
 MonoBehaviour:
@@ -3013,17 +3023,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b06deb9902320784d920e2bd9d189426, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &7849129664084102162 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4865350983981750256, guid: 52e13da8f8063cf4fbd2093a2d3a00a7, type: 3}
-  m_PrefabInstance: {fileID: 3416128918873349090}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2942766245925498703}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c388cec433f132549a14f678eb4104a1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1001 &3740473726177301788

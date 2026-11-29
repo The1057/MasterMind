@@ -29,7 +29,7 @@ public enum tax_system
 
 [System.Serializable]
 
-public class colorBossData
+public class colorData
 {
     public Color lightColor = new Color32(118,181,215,255);
     public Color darkColor = new Color32(12, 4, 27, 255);
@@ -45,7 +45,7 @@ public class saveData
     public playerData PlayerData = new playerData();
     public statistics statistics = new statistics();
     public adSystemData adSystemData = new adSystemData();
-    public colorBossData colorBossData = new colorBossData();
+    public colorData colorBossData = new colorData();
     public List<string> lastScenes = new();
     public int targetCanvas = 0;
     public List<TaskSaveData> TasksData = new List<TaskSaveData>();
@@ -53,6 +53,8 @@ public class saveData
     public List<PlateSaveInfo> ArchiveProgress = new List<PlateSaveInfo>();
     public List<int> completedTutorialSeries = new List<int>();
     public AdvertisingData AdvertisingData = new AdvertisingData();
+    public int taskEtap = 1;
+    public int archiveStageIndex = 0;
     public saveData()
     {
 
@@ -253,9 +255,9 @@ public class playerData
     public string player_name = "";
     public string player_gender = "";
     public int storePicIndex = 0;
-    public biz_niche first_niche = biz_niche.breadShop;              
-    public legal_form legal_form = legal_form.IP;             
-    public tax_system tax_system = tax_system.USN;
+    public biz_niche first_niche = biz_niche.none;              
+    public legal_form legal_form = legal_form.none;             
+    public tax_system tax_system = tax_system.none;
 }
 
 [System.Serializable]

@@ -39,13 +39,14 @@ public class ArchiveManager : MonoBehaviour, ISaveLoadable
         public List<PlateStatus> plates;
     }
 
+    private bool initialized = false;
     public List<StageData> stages = new List<StageData>();
     private int activeStageIndex = 0;
 
     void Start()
     {
         InitializeArchive();
-        // При старте показываем текущий этап
+        initialized = true;
         ShowStage(activeStageIndex);
     }
 
@@ -285,6 +286,7 @@ public class ArchiveManager : MonoBehaviour, ISaveLoadable
 
     public void save(ref saveData data)
     {
+        data.archiveStageIndex = activeStageIndex;
         data.ArchiveProgress.Clear();
         foreach (var stage in stages)
         {
@@ -297,21 +299,22 @@ public class ArchiveManager : MonoBehaviour, ISaveLoadable
 
     public void load(saveData data)
     {
-        if (data.ArchiveProgress == null || data.ArchiveProgress.Count == 0) return;
-        int index = 0;
-        foreach (var stage in stages)
+        activeStageIndex = Mathf.Clamp(data.archiveStageIndex, 0, Mathf.Max(0, stages.Count - 1));
+
+        if (data.ArchiveProgress != null && data.ArchiveProgress.Count > 0)
         {
-            foreach (var plate in stage.plates)
-            {
-                if (index < data.ArchiveProgress.Count)
-                {
-                    plate.leftDone = data.ArchiveProgress[index].l;
-                    plate.rightDone = data.ArchiveProgress[index].r;
-                    index++;
-                }
-            }
+            int index = 0;
+            foreach (var stage in stages)
+                foreach (var plate in stage.plates)
+                    if (index < data.ArchiveProgress.Count)
+                    {
+                        plate.leftDone = data.ArchiveProgress[index].l;
+                        plate.rightDone = data.ArchiveProgress[index].r;
+                        index++;
+                    }
         }
-        RefreshVisuals();
+
+        if (initialized) ShowStage(activeStageIndex);
     }
 }
 
