@@ -18,10 +18,10 @@ public static class breadItemList
 
     public static List<Item> possibleItems = new()
     {
-        new Item(0, "Багет", baguetteArgs),
-        new Item(1,"Хлеб цельнозерновой",breadWheatArgs),
-        new Item(2,"Хлеб ржаной",breadRyeArgs),
-        new Item(3,"Круассан классический",croissantArgs),
+        new Item(0, "Смартфон (6.5\", 128 ГБ)", baguetteArgs),
+        new Item(1,"Смартфон (6.8\", 256 ГБ)",breadWheatArgs),
+        new Item(2,"Наушники проводные",breadRyeArgs),
+        new Item(3,"Наушники беспроводные\r\n",croissantArgs),
         new Item(4,"Круассан с начинкой",croissantFilledArgs),
         new Item(5,"Торт шоколадный, кг",cakeChocoArgs),
         new Item(6,"Торт ягодный, кг",cakeBerryArgs),
