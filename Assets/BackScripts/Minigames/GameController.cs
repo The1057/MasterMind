@@ -272,7 +272,7 @@ public class GameController : MonoBehaviour
         Refresh();
     }
 
-    void Finish()
+    public void Finish()
     {
         if (shares > 0f) DoSell();
         ShowResult();

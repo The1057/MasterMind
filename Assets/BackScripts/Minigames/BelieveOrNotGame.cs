@@ -162,11 +162,11 @@ public class BelieveOrNotGame : MonoBehaviour
         resultPanel.SetActive(false);
         if (correctAnswers > 6) { 
             endWinPanel.SetActive(true);
-            resultWinText.text = $"Тест пройден\nВаш результат: {correctAnswers} из {currentStatements.Count}";
+            resultWinText.text = $"Ты выиграл!\nТвой результат: {correctAnswers} из {currentStatements.Count}";
         }
         else { 
             endLosePanel.SetActive(true);
-            resultLoseText.text = $"Тест не пройден\nВаш результат: {correctAnswers} из {currentStatements.Count}";
+            resultLoseText.text = $"Попробуй еще раз!\nТвой результат: {correctAnswers} из {currentStatements.Count}";
         }
     }
 

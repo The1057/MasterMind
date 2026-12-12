@@ -277,6 +277,7 @@ public class TestManager2 : MonoBehaviour
                 {
                     img.color = defaultColor;
                     if (outline != null) outline.effectColor = correctOutlineColor;
+                    txt2.color = Color.white;
                 }
             }
         }
