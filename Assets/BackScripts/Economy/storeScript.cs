@@ -168,4 +168,5 @@ public class storeScript : MonoBehaviour, ISaveLoadable
         purchasesThisMonth = 0;
         return res;
     }
+
 }
