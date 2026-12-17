@@ -16,7 +16,7 @@ public class statisticsAnalyzingScript : MonoBehaviour, ITickable
             }
             else
             {
-                print($"–ентабельность продаж ниже нужной({yearAVG(statisticsScript.statistics.ROSStat)}), смерть в нищите");
+                print($"–ентабельность продаж ниже нужной({yearAVG(statisticsScript.statistics.ROSStat)}), ты в нищите");
             }
             if (checkProfit())
             {
@@ -24,7 +24,7 @@ public class statisticsAnalyzingScript : MonoBehaviour, ITickable
             }
             else
             {
-                print($"ѕрибыль продаж ниже нужной({yearSum(statisticsScript.statistics.profitStat)}), смерть в нищите");
+                print($"ѕрибыль продаж ниже нужной({yearSum(statisticsScript.statistics.profitStat)}), ты в нищите");
             }
         }
     }

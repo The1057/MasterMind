@@ -211,7 +211,7 @@ public class GameController : MonoBehaviour
         float change = (price / prev - 1f) * 100f;
 
         dayText.text = $"ƒень {day + 1} из {daysCount}";
-        priceText.text = $"÷ена: {price:N2} ({change:+0.0;-0.0}%)";
+        priceText.text = $"{price:N2} \n({change:+0.0;-0.0}%)";
 
         if (shares > 0f)
         {

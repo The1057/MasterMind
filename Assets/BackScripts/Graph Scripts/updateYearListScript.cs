@@ -19,10 +19,10 @@ public class updateYearListScript : MonoBehaviour, ITickable
     public void updateYearList()
     {
         currentYear = clock.getYear();
+        var options = new List<TMP_Dropdown.OptionData>();
+        for (int i = currentYear; i > 0; i--)
+            options.Add(new TMP_Dropdown.OptionData(i.ToString()));
         yearList.ClearOptions();
-        for (int i = currentYear; i > 0; i++)
-        {
-            yearList.AddOptions(new List<TMP_Dropdown.OptionData> {new TMP_Dropdown.OptionData(i.ToString()) });
-        }
+        yearList.AddOptions(options);
     }
 }
